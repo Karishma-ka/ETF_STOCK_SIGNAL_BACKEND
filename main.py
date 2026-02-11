@@ -1,0 +1,23 @@
+
+from fastapi import FastAPI,HTTPException
+from app.services.data_fetch import fetch_stock_data
+from app.services.data_clean import clean_data
+from app.services.data_features import add_features
+
+app = FastAPI(title="Stock & ETF Signal Backend")
+
+@app.get("/")
+def home():
+    return {"message": "Stock Signal Backend Running"}
+
+@app.get("/stock/{symbol}")
+def get_stock_data(symbol: str):
+    try:
+        df = fetch_stock_data(symbol)
+        df = clean_data(df)
+        df = add_features(df)
+        if "Date" in df.columns:
+            df["Date"]=df["Date"].astype(str)
+        return df.tail(5).to_dict(orient="records")
+    except Exception as e:
+        raise HTTPException(status_code=500,detail=str(e))
