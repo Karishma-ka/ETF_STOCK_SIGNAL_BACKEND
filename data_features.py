@@ -3,6 +3,9 @@ import numpy as np
 
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
+    if df.empty:
+        raise ValueError("Empty DataFrame received for feature creation")
+
     required_columns = {"Close"}
 
     if not required_columns.issubset(df.columns):
@@ -10,10 +13,14 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
 
     df = df.copy()
 
+    # Returns
     df["Daily_Return"] = df["Close"].pct_change()
+
+    # Moving averages
     df["MA_10"] = df["Close"].rolling(window=10).mean()
     df["MA_50"] = df["Close"].rolling(window=50).mean()
 
+    # RSI
     delta = df["Close"].diff()
     gain = delta.clip(lower=0)
     loss = -delta.clip(upper=0)
@@ -25,5 +32,4 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     df["RSI"] = 100 - (100 / (1 + rs))
 
     df.dropna(inplace=True)
-
     return df

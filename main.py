@@ -13,6 +13,24 @@ logger = logging.getLogger("uvicorn.error")
 def home():
     return {"message": "Stock Signal Backend Running"}
 
+@app.get("/test-ticker")
+def test_ticker(ticker: str):
+    """
+    Test whether a ticker is valid and data can be fetched
+    """
+    try:
+        df = fetch_stock_data(ticker)
+        df = clean_data(df)
+        features = add_features(df)
+
+        return {
+            "ticker": ticker,
+            "rows_fetched": len(df),
+            "columns": list(features.columns)
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @app.get("/stock/{symbol}")
 def get_stock_data(symbol: str):
